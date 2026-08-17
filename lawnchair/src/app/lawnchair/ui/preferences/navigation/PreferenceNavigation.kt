@@ -226,7 +226,7 @@ fun PreferenceNavigation(
             val args: SelectIcon = backStackEntry.toRoute()
             val componentKey = args.componentKey
             val key = ComponentKey.fromString(componentKey)!!
-            SelectIconPreference(key)
+            SelectIconPreference(key, args.label)
         }
         composable<SelectFolderIcon> { backStackEntry ->
             val args: SelectFolderIcon = backStackEntry.toRoute()
