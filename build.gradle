@@ -231,7 +231,7 @@ android {
 
         debug {
             applicationIdSuffix = ".debug"
-            resValue("string", "derived_app_name", "Lawnchair (Debug)")
+            resValue("string", "derived_app_name", "Lawnchair Lox (Debug)")
 
             manifestPlaceholders.quickstepMinSdk = "0"
             manifestPlaceholders.quickstepMaxSdk = "100000"
@@ -240,7 +240,7 @@ android {
         }
 
         release {
-            resValue("string", "derived_app_name", "Lawnchair")
+            resValue("string", "derived_app_name", "Lawnchair Lox")
             minifyEnabled = true
             shrinkResources = true
             pseudoLocalesEnabled = false
@@ -271,7 +271,7 @@ android {
         }
 
         github {
-            applicationId = 'app.lawnchair'
+            applicationId = 'nc.lox.lawnchair'
             dimension = "channel"
         }
 
