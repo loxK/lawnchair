@@ -300,6 +300,7 @@ class LawnchairShortcut {
                     // Matches the title WorkspaceItemInfo derives for a deep shortcut.
                     defaultTitle = shortcutInfo.shortLabel?.toString().orEmpty(),
                     componentKey = ShortcutKey.fromInfo(shortcutInfo),
+                    hasBadge = ShortcutIconOverrides.hasBadge(launcher, shortcutInfo),
                 ) { close(true) }
             }
         }

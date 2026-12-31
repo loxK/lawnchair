@@ -29,7 +29,7 @@ import com.android.launcher3.shortcuts.ShortcutKey
 import com.android.launcher3.util.ComponentKey
 
 /**
- * Per-shortcut icon and label overrides for pinned deep shortcuts.
+ * Per-shortcut icon, label and badge overrides for pinned deep shortcuts.
  *
  * These reuse the storage that already backs per-app overrides: [ShortcutKey] is a [ComponentKey]
  * whose class name is the shortcut id, so a shortcut override is just another row keyed by the
@@ -79,8 +79,9 @@ object ShortcutIconOverrides {
     }
 
     /**
-     * Whether the publisher badge should be left off: either this is one of Lawnchair's own gesture
-     * shortcuts, which has no meaningful publisher, or the user has chosen a replacement icon.
+     * Whether [shortcutInfo] normally shows a publisher badge, which the user can then hide. It
+     * does not when this is one of Lawnchair's own gesture shortcuts, which has no meaningful
+     * publisher, or when the user has chosen a replacement icon.
      *
      * A chosen icon replaces the publisher's outright, so the badge that identified the publisher
      * goes with it — otherwise a web app picked out of an icon pack still wears the browser's mark.
@@ -88,9 +89,16 @@ object ShortcutIconOverrides {
      * whether it still resolves, so a shortcut whose icon pack has since been uninstalled keeps its
      * badge off while falling back to the publisher's icon.
      */
+    fun hasBadge(context: Context, shortcutInfo: ShortcutInfo): Boolean {
+        return !LawnchairShortcutActivity.shouldSkipShortcutBadge(context, shortcutInfo) &&
+            !hasIconOverride(context, shortcutInfo)
+    }
+
+    /** Whether the publisher badge should be left off, by default or because the user hid it. */
     fun shouldSkipBadge(context: Context, shortcutInfo: ShortcutInfo): Boolean {
-        return LawnchairShortcutActivity.shouldSkipShortcutBadge(context, shortcutInfo) ||
-            hasIconOverride(context, shortcutInfo)
+        return !hasBadge(context, shortcutInfo) ||
+            keyFor(shortcutInfo).toString() in
+            PreferenceManager.getInstance(context).hiddenShortcutBadges.get()
     }
 
     /** Returns the user-chosen label for [shortcutInfo], or null when none is set. */

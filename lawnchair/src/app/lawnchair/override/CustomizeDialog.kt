@@ -189,17 +189,22 @@ private fun CustomizeOverrideDialog(
 /**
  * Customize dialog for a pinned deep shortcut, such as a web app pinned by a browser.
  *
- * A shortcut has no drawer entry to hide and no per-app gestures, so only the icon and the label
- * are offered here.
+ * A shortcut has no drawer entry to hide and no per-app gestures, so only the icon, the label and
+ * the publisher badge are offered here. The badge switch is left out when [hasBadge] is false, as
+ * there is nothing to hide.
  */
 @Composable
 fun CustomizeShortcutDialog(
     icon: Drawable,
     defaultTitle: String,
     componentKey: ComponentKey,
+    hasBadge: Boolean,
     modifier: Modifier = Modifier,
     onClose: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val adapter = preferenceManager().hiddenShortcutBadges.getAdapter()
+
     CustomizeOverrideDialog(
         icon = icon,
         defaultTitle = defaultTitle,
@@ -208,7 +213,26 @@ fun CustomizeShortcutDialog(
         onClose = onClose,
         // The picker cannot name a shortcut from its key alone, so hand it the shortcut's own name.
         pickerLabel = defaultTitle,
-    )
+    ) {
+        if (hasBadge) {
+            PreferenceGroup {
+                val stringKey = componentKey.toString()
+                SwitchPreference(
+                    checked = stringKey in adapter.state.value,
+                    label = stringResource(id = R.string.hide_shortcut_badge),
+                    description = stringResource(id = R.string.hide_shortcut_badge_description),
+                    onCheckedChange = { hide ->
+                        val hidden = adapter.state.value
+                        adapter.onChange(if (hide) hidden + stringKey else hidden - stringKey)
+                        LauncherAppState.getInstance(context).model.onAppIconChanged(
+                            componentKey.componentName.packageName,
+                            componentKey.user,
+                        )
+                    },
+                )
+            }
+        }
+    }
 }
 
 /**
