@@ -147,6 +147,9 @@ class PreferenceManager @Inject constructor(
         override fun unflattenValue(value: String) = value
     }
 
+    /** Pinned shortcuts shown without the badge of their publisher, as [ComponentKey] strings. */
+    val hiddenShortcutBadges = StringSetPref("pref_hiddenShortcutBadges", setOf())
+
     val recentActionOrder = StringPref("pref_recentActionOrder", "0,1,2,3,4", recreate)
 
     private val fontCache = FontCache.INSTANCE.get(context)
